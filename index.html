@@ -2088,7 +2088,7 @@
         <td>${t.date}</td>
         <td>${t.note}</td>
         <td style="font-weight:700;color:var(--salio);">${fmtTZS(t.amount)}</td>
-        <td><button type="button" class="btn btn-outline btn-sm" onclick="deleteTx('${t.id}', true)">↩️ Rejesha</button></td>
+        <td><button type="button" class="btn btn-outline btn-sm" onclick="deleteTx(this.dataset.txid, true)" data-txid="${String(t.id).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">↩️ Rejesha</button></td>
       </tr>
     `).join("");
   }
@@ -2105,13 +2105,13 @@
   }
 
   function deleteTx(id, fromSalioModal = false) {
-    const tx = db.transactions.find(t => t.id === id);
+    const tx = db.transactions.find(t => String(t.id) === String(id));
     if (!tx) return;
     if (!confirm("Una uhakika unataka kufuta/kurejesha muamala huu?")) return;
     // Malipo ya deni yakifutwa kwenye historia, rudisha kiasi kwenye deni husika
     // ili salio la mteja na hesabu za mtaji zibaki sahihi.
     if (tx.type === "debtCapital" && tx.debtId) {
-      const debt = (db.debts || []).find(d => d.id === tx.debtId);
+      const debt = (db.debts || []).find(d => String(d.id) === String(tx.debtId));
       if (debt) {
         debt.paidAmount = Math.max(0, Number(debt.paidAmount || 0) - Number(tx.amount || 0));
         if (Array.isArray(debt.payments)) {
@@ -2125,7 +2125,7 @@
         debt.status = getDebtBalance(debt) <= 0 ? "paid" : "open";
       }
     }
-    db.transactions = db.transactions.filter(t => t.id !== id);
+    db.transactions = db.transactions.filter(t => String(t.id) !== String(id));
     saveDB();
     if (fromSalioModal) renderSalioHistory();
     renderAll();
@@ -3971,7 +3971,7 @@ ${String(userQuestion || "").trim()}
           <td>${fullDesc}</td>
           <td style="font-weight:800;">${fmtTZS(t.amount)}</td>
           <td style="font-size:0.8rem;color:#334155;">${fullEffect}</td>
-          <td><button class="btn btn-outline btn-sm" onclick="deleteTx('${t.id}')">Futa</button></td>
+          <td><button type="button" class="btn btn-outline btn-sm" onclick="deleteTx(this.dataset.txid)" data-txid="${String(t.id).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">Futa</button></td>
         </tr>
       `;
     }).join("");
